@@ -2,6 +2,16 @@
 
 Hardware-software co-design of a custom RISC-V instruction (`qvdot4`) that computes a packed 8-lane signed 4-bit dot product in a single execution cycle on the OpenHW Group CV32E40P core.
 
+## Synopsys Design Compiler: three SAED32 RVT builds
+
+On a licensed Linux host with the extracted university kit at `~/riscv_upm_project_core_icc`, load the lab's Synopsys environment and run from this repository:
+
+```bash
+python3 synthesis/dc/run.py
+```
+
+This builds baseline CV32E40P, qvdot4 only and qdot4x4 only under the same 5 ns constraint. See the [Design Compiler guide](synthesis/dc/README.md) for library paths, offline setup, preflight and report interpretation. No proprietary libraries or DC results are bundled.
+
 ## Repository Structure
 
 - `src/main.cc` + `src/model_full.cc` — TensorFlow Lite Micro LeNet-5 inference workload, built as a static RV32 ELF and run under gem5 syscall emulation.
