@@ -118,4 +118,4 @@ Measured from the single three-way `lenet5-qdot4x4` ELF (`checksum = -588`, `fai
 1. `cv32e40p_qdot4x4.sv` is an independent RI-MAC-inspired reimplementation, not the authors' RTL.
 2. Compare `SW`, `Q8`, and `Q4X2` only within the same three-way ELF to avoid cross-binary compiler inlining variance.
 3. Because `OPCODE_CUSTOM_0` shares `7'h0b` with `OPCODE_LOAD_POST`, the decoder patch applies only to `PULP_XPULP=0` configurations.
-4. Verilator reports cycle counts and Yosys reports technology-independent gate counts; post-synthesis ASIC/FPGA timing and power remain future work.
+4. Verilator reports cycle counts and Yosys reports technology-independent gate counts. Full-core SAED 32nm RVT Synopsys Design Compiler PPA results (200 MHz, `compile_ultra`) are recorded in [`../../synthesis/dc/README.md`](../../synthesis/dc/README.md) and [`../../synthesis/dc/results_summary.csv`](../../synthesis/dc/results_summary.csv); SAIF-annotated workload power and Formality LEC remain the next post-synthesis steps.

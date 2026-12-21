@@ -2,15 +2,28 @@
 
 Hardware-software co-design of a custom RISC-V instruction (`qvdot4`) that computes a packed 8-lane signed 4-bit dot product in a single execution cycle on the OpenHW Group CV32E40P core.
 
-## Synopsys Design Compiler: three SAED32 RVT builds
+## Synopsys Design Compiler: Full-Core SAED 32nm RVT PPA Results
 
-On a licensed Linux host with the extracted university kit at `~/riscv_upm_project_core_icc`, load the lab's Synopsys environment and run from this repository:
+Full-core pre-layout synthesis (`cv32e40p_core`, pinned commit `fcd5968`, `compile_ultra`, 5 ns / 200 MHz target) was completed in Synopsys Design Compiler `S-2021.06-SP2` using the SAED 32nm RVT library (`saed32rvt_ss0p95v125c.db` setup, `saed32rvt_ff1p16vn40c.db` hold; `NAND2X1_RVT` = `2.54144`):
+
+| PPA | Metric | Baseline CV32E40P | Proposed `qvdot4` (8-Lane) | `qdot4x4` (4-Lane) |
+| --- | --- | ---: | ---: | ---: |
+| **Performance** | Critical Path / Setup Slack (5 ns) | `4.70 ns` / `0.00 ns` | `4.66 ns` / `+0.03 ns` | `4.61 ns` / `+0.09 ns` |
+| **Performance** | LeNet-5 Speedup (MAC / End-to-End) | `1.00x` / `1.00x` | `7.60x` / `4.06x` | `5.93x` / `3.58x` |
+| **Power** | Prelim. DC Power: Total (Core)\* | `127.29 mW` (`4.21 mW`) | `127.28 mW` (`4.20 mW`) | `127.27 mW` (`4.19 mW`) |
+| **Area** | Total Cell Area (Library Area Units) | `53,197.17` | `53,435.81` (`+0.45%`) | `53,115.84` (`-0.15%`) |
+| **Area** | Gate Equivalents (`NAND2X1_RVT`) | `20,931.90 GE` | `21,025.80` (`+93.90`) | `20,899.90` (`-32.00`) |
+| **Efficiency** | Norm. Perf / DC Area (MAC / E2E) | `1.00x` / `1.00x` | `7.57x` / `4.04x` | `5.94x` / `3.58x` |
+
+\*Preliminary vectorless DC power estimate (default switching activity, pre-CTS clock wire load); core non-clock power is shown in parentheses.
+
+To reproduce all three builds on a licensed Linux host with the extracted university kit at `~/riscv_upm_project_core_icc`, load the lab's Synopsys environment and run:
 
 ```bash
 python3 synthesis/dc/run.py
 ```
 
-This builds baseline CV32E40P, qvdot4 only and qdot4x4 only under the same 5 ns constraint. See the [Design Compiler guide](synthesis/dc/README.md) for library paths, offline setup, preflight and report interpretation. No proprietary libraries or DC results are bundled.
+See the [Design Compiler guide](synthesis/dc/README.md) and [`synthesis/dc/results_summary.csv`](synthesis/dc/results_summary.csv) for detailed breakdown tables, library paths, and reproduction steps. Proprietary library files, netlists, and raw EDA logs are not bundled.
 
 ## Repository Structure
 
@@ -21,6 +34,7 @@ This builds baseline CV32E40P, qvdot4 only and qdot4x4 only under the same 5 ns 
 - `src/lenet5-qvdot4.c` — Standalone bare-metal 4-bit LeNet-5 CNN benchmark comparing `qvdot4_sw` vs. `qvdot4_hw`.
 - `src/rtl/` — Modified CV32E40P RTL files implementing the `qvdot4` functional unit (`cv32e40p_qvdot4.sv`, `include/cv32e40p_pkg.sv`, `cv32e40p_decoder.sv`, `cv32e40p_ex_stage.sv`, `cv32e40p_manifest.flist`).
 - `src/qdot4x4/` — Independent RI-MAC-inspired 4-lane signed 4-bit dot-product unit (`qdot4x4`), CV32E40P integration patch, Verilator unit testbench, three-way LeNet-5 benchmark (`lenet5-qdot4x4.c`), and dedicated reproduction guide ([`src/qdot4x4/README.md`](src/qdot4x4/README.md)).
+- `synthesis/dc/` — Automated Synopsys Design Compiler SAED 32nm RVT synthesis flow (`run.py`, `compile.tcl`, `constraints.tcl`, `gate.sv`), verified PPA summary ([`synthesis/dc/README.md`](synthesis/dc/README.md)), and machine-readable results ([`synthesis/dc/results_summary.csv`](synthesis/dc/results_summary.csv)).
 
 All commands below are run from the repository root unless stated otherwise.
 
@@ -247,6 +261,7 @@ All three modes match bit-for-bit across all 10 output logits (`checksum = -588`
 | MAC Layers Subtotal | `6,570,269` | `864,578` (`7.60x`) | `1,108,418` (`5.93x`) | `1.28x` faster |
 | Layer Sum (All 7 Layers) | `6,648,982` | `947,206` (`7.02x`) | `1,197,914` (`5.55x`) | `1.26x` faster |
 | End-to-End Inference (incl. `916k` packing) | `7,565,460` | `1,863,677` (`4.06x`) | `2,114,379` (`3.58x`) | `1.13x` faster |
-| Yosys Primitive Gates (`synth -noabc`) | — | `1,296` (depth `30`) | `643` (depth `31`) | `2.02x` gates |
+| Full-Core SAED 32nm DC Area (`compile_ultra`, 200 MHz) | `53,197.17` (`20,931.90 GE`) | `53,435.81` (`+0.45%`) | `53,115.84` (`-0.15%`) | `+0.60%` full-core |
+| Norm. Perf / DC Area (MAC / E2E) | `1.00x` / `1.00x` | `7.57x` / `4.04x` | `5.94x` / `3.58x` | `1.27x` / `1.13x` |
 
-For full setup, patch, unit-test, and benchmark reproduction steps, see [`src/qdot4x4/README.md`](src/qdot4x4/README.md).
+For full setup, patch, unit-test, and benchmark reproduction steps, see [`src/qdot4x4/README.md`](src/qdot4x4/README.md). For full-core ASIC synthesis details, see [`synthesis/dc/README.md`](synthesis/dc/README.md).

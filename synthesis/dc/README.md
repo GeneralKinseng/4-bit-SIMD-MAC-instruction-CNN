@@ -1,6 +1,39 @@
 # CV32E40P synthesis with Synopsys Design Compiler
 
-Run three independent pre-layout builds with the same SAED32 RVT libraries and clock constraints. This uses Design Compiler directly, not Yosys. RTL preparation was checked against the three Yosys inputs; the Tcl requires validation on a licensed Synopsys installation.
+Run three independent pre-layout builds (`baseline`, `qvdot4`, `qdot4x4`) of `cv32e40p_core` with the same SAED 32nm RVT libraries and 5 ns (200 MHz) clock constraints in Synopsys Design Compiler (`compile_ultra`, `S-2021.06-SP2`). This flow uses Design Compiler directly, not Yosys.
+
+## Verified Full-Core PPA Results (SAED 32nm RVT, 200 MHz)
+
+All three builds were synthesized on a licensed Synopsys Design Compiler `S-2021.06-SP2` installation against SAED 32nm RVT (`saed32rvt_ss0p95v125c.db` for setup, `saed32rvt_ff1p16vn40c.db` for hold; `NAND2X1_RVT` area = `2.54144` library units) from pinned CV32E40P commit `fcd59685681bc2b58e5805497b0c59df14eda810`. Machine-readable metrics are stored in [`results_summary.csv`](results_summary.csv).
+
+### Key PPA Summary
+
+| PPA | Metric | Baseline CV32E40P | Proposed `qvdot4` (8-Lane) | `qdot4x4` (4-Lane) |
+| --- | --- | ---: | ---: | ---: |
+| **Performance** | Critical Path / Setup Slack (5 ns) | `4.70 ns` / `0.00 ns` | `4.66 ns` / `+0.03 ns` | `4.61 ns` / `+0.09 ns` |
+| **Performance** | LeNet-5 Speedup (MAC / End-to-End) | `1.00x` / `1.00x` | `7.60x` / `4.06x` | `5.93x` / `3.58x` |
+| **Power** | Prelim. DC Power: Total (Core)\* | `127.29 mW` (`4.21 mW`) | `127.28 mW` (`4.20 mW`) | `127.27 mW` (`4.19 mW`) |
+| **Area** | Total Cell Area (Library Area Units) | `53,197.17` | `53,435.81` (`+0.45%`) | `53,115.84` (`-0.15%`) |
+| **Area** | Gate Equivalents (`NAND2X1_RVT`) | `20,931.90 GE` | `21,025.80` (`+93.90`) | `20,899.90` (`-32.00`) |
+| **Efficiency** | Norm. Perf / DC Area (MAC / E2E) | `1.00x` / `1.00x` | `7.57x` / `4.04x` | `5.94x` / `3.58x` |
+
+\*Preliminary vectorless DC power estimate using default switching activity and pre-CTS wire-load clock model (where `clock_network` accounts for ~96.7% of total power across 2,127 clocked registers); non-clock core power is shown in parentheses.
+
+### Detailed Synthesis Breakdown
+
+| Metric | Baseline CV32E40P | Proposed `qvdot4` (8-Lane) | `qdot4x4` (4-Lane) |
+| --- | ---: | ---: | ---: |
+| Leaf Cells (Comb / Seq) | `17,233` (`15,102` / `2,131`) | `17,395` (`15,263` / `2,132`) | `17,329` (`15,197` / `2,132`) |
+| Combinational / Sequential Area | `38,030.62` / `15,166.55` | `38,265.70` / `15,170.11` | `37,945.73` / `15,170.11` |
+| `ex_stage_i` Local Comb. Area | `311.83` (`122.7 GE`) | `1,567.31` (`+494.0 GE`) | `1,189.14` (`+345.2 GE`) |
+| Cell Leakage Power | `2.43 mW` | `2.42 mW` | `2.41 mW` |
+| Setup / Hold / Max-Cap Violations | `0` / `1` (`-0.00 ns`) / `3` | `0` / `0` / `2` | `0` / `0` / `1` |
+
+**Key findings:**
+- **Timing closure:** All three configurations meet the 5 ns (200 MHz) setup constraint with zero setup violations. Adding `qvdot4` or `qdot4x4` does not create a new critical path; the critical path stays on the existing multiplier/EX logic (`4.61–4.70 ns`).
+- **Full-core vs. local area:** Both units add one combinational datapath inside `ex_stage_i` (`+494.0 GE` local combinational area for `qvdot4`, `+345.2 GE` for `qdot4x4`). Under `compile_ultra` cross-hierarchy optimization, full-core net area changes by only `+0.45%` (`+93.90 GE`) for `qvdot4` and `-0.15%` (`-32.00 GE`) for `qdot4x4`, well within global restructuring noise.
+- **Efficiency:** Combining 200 MHz full-core area with three-way Verilator LeNet-5 cycles, `qvdot4` delivers `7.57x` MAC (`4.04x` end-to-end) normalized performance per unit DC area versus `5.94x` (`3.58x`) for `qdot4x4`.
+- **Next post-synthesis steps:** RTL-to-gate equivalence checking (Formality LEC) and SAIF-annotated LeNet-5 workload power estimation remain to be executed on the licensed host.
 
 ## Clone and run
 
