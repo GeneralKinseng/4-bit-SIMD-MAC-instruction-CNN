@@ -33,7 +33,7 @@ All three builds were synthesized on a licensed Synopsys Design Compiler `S-2021
 - **Timing closure:** All three configurations meet the 5 ns (200 MHz) setup constraint with zero setup violations. Adding `qvdot4` or `qdot4x4` does not create a new critical path; the critical path stays on the existing multiplier/EX logic (`4.61–4.70 ns`).
 - **Full-core vs. local area:** Both units add one combinational datapath inside `ex_stage_i` (`+494.0 GE` local combinational area for `qvdot4`, `+345.2 GE` for `qdot4x4`). Under `compile_ultra` cross-hierarchy optimization, full-core net area changes by only `+0.45%` (`+93.90 GE`) for `qvdot4` and `-0.15%` (`-32.00 GE`) for `qdot4x4`, well within global restructuring noise.
 - **Efficiency:** Combining 200 MHz full-core area with three-way Verilator LeNet-5 cycles, `qvdot4` delivers `7.57x` MAC (`4.04x` end-to-end) normalized performance per unit DC area versus `5.94x` (`3.58x`) for `qdot4x4`.
-- **Next post-synthesis steps:** RTL-to-gate equivalence checking (Formality LEC) and SAIF-annotated LeNet-5 workload power estimation remain to be executed on the licensed host.
+- **Post-layout results:** All three cores have since completed GLS, IC Compiler place and route, and PrimeTime timing at 6 ns; summary tables are in [`../post_layout/README.md`](../post_layout/README.md).
 
 ## Clone and run
 

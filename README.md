@@ -261,7 +261,11 @@ All three modes match bit-for-bit across all 10 output logits (`checksum = -588`
 | MAC Layers Subtotal | `6,570,269` | `864,578` (`7.60x`) | `1,108,418` (`5.93x`) | `1.28x` faster |
 | Layer Sum (All 7 Layers) | `6,648,982` | `947,206` (`7.02x`) | `1,197,914` (`5.55x`) | `1.26x` faster |
 | End-to-End Inference (incl. `916k` packing) | `7,565,460` | `1,863,677` (`4.06x`) | `2,114,379` (`3.58x`) | `1.13x` faster |
-| Full-Core SAED 32nm DC Area (`compile_ultra`, 200 MHz) | `53,197.17` (`20,931.90 GE`) | `53,435.81` (`+0.45%`) | `53,115.84` (`-0.15%`) | `+0.60%` full-core |
+| Full-Core SAED 32nm DC Area (`compile_ultra`, 5 ns) | `53,197.17` (`20,931.90 GE`) | `53,435.81` (`+0.45%`) | `53,115.84` (`-0.15%`) | `+0.60%` full-core |
+| Full-Core SAED 32nm Post-Layout Area (ICC) | `56,945.28` (`22,406.70 GE`) | `56,851.00` (`-0.17%`) | `56,374.48` (`-1.00%`) | `+0.85%` full-core |
+| Post-Layout Power (ICC, default activity) | `5.475 mW` | `5.447 mW` (`-0.52%`) | `5.389 mW` (`-1.58%`) | `+1.08%` |
+| Post-Layout Timing at 6 ns (PrimeTime setup / hold) | `+0.55 / 0.00 ns` | `+0.57 / +0.01 ns` | `+0.58 / +0.01 ns` | All `MET` |
 | Norm. Perf / DC Area (MAC / E2E) | `1.00x` / `1.00x` | `7.57x` / `4.04x` | `5.94x` / `3.58x` | `1.27x` / `1.13x` |
+| Norm. Perf / Post-Layout Area (MAC / E2E) | `1.00x` / `1.00x` | `7.61x` / `4.07x` | `5.99x` / `3.61x` | `1.27x` / `1.13x` |
 
-For full setup, patch, unit-test, and benchmark reproduction steps, see [`src/qdot4x4/README.md`](src/qdot4x4/README.md). For full-core ASIC synthesis details, see [`synthesis/dc/README.md`](synthesis/dc/README.md).
+For full setup, patch, unit-test, and benchmark reproduction steps, see [`src/qdot4x4/README.md`](src/qdot4x4/README.md). For full-core ASIC synthesis details, see [`synthesis/dc/README.md`](synthesis/dc/README.md). For post-layout GLS, physical checks, and PPA summary tables (without proprietary layout files), see [`synthesis/post_layout/README.md`](synthesis/post_layout/README.md).

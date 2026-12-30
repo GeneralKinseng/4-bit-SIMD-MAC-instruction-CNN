@@ -1,0 +1,4 @@
+variant,drc_violations,antenna_violations,lvs_shorts,lvs_opens,pg_floating,pre_gls_5ns_status,post_gls_max_6ns_status,post_gls_min_6ns_status,gls_checksum,gls_mcycle,gls_speedup,gls_x_errors,gls_timing_violations,icc_cell_area,area_delta_pct,gate_equivalents_nand2x1,ge_delta,icc_setup_slack_5ns,icc_hold_slack_5ns,pt_setup_slack_6ns,pt_hold_slack_6ns,icc_total_power_mw,power_delta_pct,lenet5_mac_speedup,lenet5_e2e_speedup,norm_perf_per_post_layout_area_mac,norm_perf_per_post_layout_area_e2e
+baseline,0,0,0,0,0,PASS,PASS,PASS,-247,10502,1.00,0,0,56945.28,+0.00,22406.70,+0.00,-0.38,0.01,0.55,0.00,5.475,+0.00,1.00,1.00,1.00,1.00
+qvdot4,0,0,0,0,0,PASS,PASS,PASS,-247,802,13.09,0,0,56851.00,-0.17,22369.60,-37.10,-0.36,0.01,0.57,0.01,5.447,-0.52,7.60,4.06,7.61,4.07
+qdot4x4,0,0,0,0,0,PASS,PASS,PASS,-247,1202,8.74,0,0,56374.48,-1.00,22182.10,-224.60,-0.42,0.01,0.58,0.01,5.389,-1.58,5.93,3.58,5.99,3.61
